@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050914" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>Constelación 2027 — Une las estrellas</title>
+  <meta name="description" content="Una constelación interactiva para estrenar 2027. Une las estrellas con tu dedo o cursor y descubre el mensaje." />
+
+  <!-- Vista previa para WhatsApp / Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:url" content="https://jmga-jmgagudin.github.io/feliz-2027/" />
+  <meta property="og:title" content="Constelación 2027 ✨ Une las estrellas" />
+  <meta property="og:description" content="Traza la constelación de 2027 con tu dedo y estrena el año a tu manera." />
+  <meta property="og:image" content="https://jmga-jmgagudin.github.io/feliz-2027/og-preview.jpg" />
+  <meta property="og:image:secure_url" content="https://jmga-jmgagudin.github.io/feliz-2027/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Constelación luminosa de 2027 sobre un cielo nocturno profundo" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Constelación 2027 ✨ Une las estrellas" />
+  <meta name="twitter:description" content="Traza la constelación de 2027 con tu dedo y estrena el año a tu manera." />
+  <meta name="twitter:image" content="https://jmga-jmgagudin.github.io/feliz-2027/og-preview.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Tipografías editoriales y astronómicas con carga rápida -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="stage" id="stage" aria-label="Constelación interactiva de 2027">
+    <canvas id="skyCanvas" aria-hidden="true"></canvas>
+
+    <!-- Cabecera minimalista tipo carta estelar -->
+    <header class="hud-top">
+      <div class="chart-meta">
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span class="meta-code" id="metaCode">CARTA CELESTE · 2027</span>
+      </div>
+
+      <div class="hud-controls">
+        <div class="glyph-progress" id="glyphProgress" aria-label="Progreso de la constelación">
+          <span class="glyph-pip active" data-glyph="0" title="2"></span>
+          <span class="glyph-pip" data-glyph="1" title="0"></span>
+          <span class="glyph-pip" data-glyph="2" title="2"></span>
+          <span class="glyph-pip" data-glyph="3" title="7"></span>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn icon-btn-music"
+          id="soundToggle"
+          aria-label="Activar o silenciar música navideña"
+          aria-pressed="true"
+          title="Música navideña"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+            <line x1="3" y1="3" x2="21" y2="21"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Título de bienvenida claro (se oculta suavemente al hacer el primer trazo) -->
+    <div class="onboard-banner" id="onboardBanner" aria-live="polite">
+      <h1 class="onboard-title">Une las estrellas</h1>
+      <p class="onboard-sub">Arrastra desde la estrella <strong>1</strong> a la <strong>2</strong> (o tócala)</p>
+    </div>
+
+    <!-- Guía inferior (Acto 1: Trazar las estrellas) -->
+    <section class="intro-hud" id="introHud" aria-live="polite">
+      <p class="intro-eyebrow" id="introEyebrow">00 / 19 TRAZOS · CONSTELACIÓN 1 DE 4</p>
+      <p class="intro-prompt" id="introPrompt">Sigue el orden de los números para descubrir 2027</p>
+      <button type="button" class="ghost-link" id="autoTraceBtn">
+        <span>O ver cómo se traza sola</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Revelación final protagonista (Acto 2 y Acto 3) -->
+    <section class="reveal-hud" id="revealHud" aria-live="polite" hidden>
+      <div class="reveal-card">
+        <p class="reveal-eyebrow">CONSTELACIÓN COMPLETADA · 2027</p>
+        <h2 class="reveal-title">¡Feliz 2027!</h2>
+        <div class="reveal-divider" aria-hidden="true">
+          <span></span>
+          <i class="divider-star">✦</i>
+          <span></span>
+        </div>
+        <p class="reveal-quote">
+          Cada estrella la has unido tú.<br />
+          Que 2027 también siga tu trazo.
+        </p>
+        <p class="sandbox-hint" id="sandboxHint">
+          Toca el cielo para crear tus propias estrellas o desliza para lanzar una fugaz
+        </p>
+      </div>
+
+      <div class="action-bar" role="group" aria-label="Acciones de la felicitación">
+        <button type="button" class="pill-btn pill-primary" id="saveCardBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Guardar postal</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="shareBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span>Compartir</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="replayBtn" aria-label="Trazar la constelación de nuevo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          <span>Repetir</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Aviso sutil (toast) -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
